@@ -3,7 +3,11 @@ import {
   feedbackSurveySink,
 } from "./feedbackSurveySink";
 
-export type FeedbackSurveyEventInput = Omit<
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+
+export type FeedbackSurveyEventInput = DistributiveOmit<
   FeedbackSurveySinkEvent,
   "eventSequence"
 >;

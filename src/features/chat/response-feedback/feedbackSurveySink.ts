@@ -1,15 +1,31 @@
 export type FeedbackSurveyEventType = "appeared" | "responded";
-export type FeedbackSurveyResponse = "good" | "bad" | "cleared";
+export type ResponseFeedbackSurveyResponse = "good" | "bad" | "cleared";
+export type SessionFeedbackSurveyResponse =
+  | "good"
+  | "fine"
+  | "bad"
+  | "dismissed";
 
-export interface FeedbackSurveySinkEvent {
+interface FeedbackSurveySinkEventBase {
   sessionId: string;
-  messageId: string;
   appearanceId: string;
-  surveyType: "response";
   eventSequence: number;
   eventType: FeedbackSurveyEventType;
-  response?: FeedbackSurveyResponse;
 }
+
+export type FeedbackSurveySinkEvent = FeedbackSurveySinkEventBase &
+  (
+    | {
+        messageId: string;
+        surveyType: "response";
+        response?: ResponseFeedbackSurveyResponse;
+      }
+    | {
+        messageId?: never;
+        surveyType: "session";
+        response?: SessionFeedbackSurveyResponse;
+      }
+  );
 
 /** Distribution-owned transport seam; stock Berd intentionally sends nothing. */
 export function feedbackSurveySink(_event: FeedbackSurveySinkEvent): void {}
